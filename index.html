@@ -144,14 +144,14 @@ const $=i=>document.getElementById(i),S=crypto.subtle,W='일월화수목금토';
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),b64=u=>btoa(String.fromCharCode(...u));
 const open=(k,b)=>S.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));
-const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error('net');return new Uint8Array(await r.arrayBuffer())};
+const get=async(u,cache='default')=>{const r=await fetch(u,{cache});if(!r.ok)throw Error('net');return new Uint8Array(await r.arrayBuffer())};
 const imp=raw=>S.importKey('raw',raw,'AES-GCM',false,['decrypt']);
 const KEY='album-key';let key,A,list=[],cur=0,timer=0;
 
 /* 잠금 */
 async function start(raw){
   key=await imp(raw);
-  A=JSON.parse(new TextDecoder().decode(await open(key,await get('album.bin'))));
+  A=JSON.parse(new TextDecoder().decode(await open(key,await get('album.bin','no-cache'))));
   build();
 }
 $('f').onsubmit=async e=>{
@@ -290,7 +290,7 @@ function pickMode(on){picking=on;ready=null;picked.clear();say('');document.body
 function mark(p,b){if(busy)return;ready=null;say('');picked.has(p)?picked.delete(p):picked.add(p);b.setAttribute('aria-pressed',picked.has(p));count()}
 $('pick').onclick=()=>pickMode(true);$('off').onclick=()=>{if(!busy)pickMode(false)};
 $('all').onclick=()=>{if(busy)return;ready=null;say('');const drop=vis();for(const p of list)drop?picked.delete(p):picked.add(p);for(const b of document.querySelectorAll('.g button'))b.setAttribute('aria-pressed',!drop);count()};
-const file=async p=>new File([await open(key,await get(`p/${p.n}.bin`))],`sydney-12${p.d}-${p.n}.jpg`,{type:'image/jpeg'});
+const file=async p=>new File([await open(key,await get(`p/${p.n}.bin`))],`sydney-12${p.d}-${p.n.slice(-3)}.jpg`,{type:'image/jpeg'});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function drop(f){const u=URL.createObjectURL(f),a=el('a',{href:u,download:f.name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 const canShare=fs=>IOS&&!!navigator.canShare?.({files:fs});
