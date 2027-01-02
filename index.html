@@ -38,6 +38,7 @@ header::after{content:"";position:absolute;inset:0;background:linear-gradient(#1
 header div{position:absolute;z-index:1;top:clamp(28px,7vh,80px);left:0;right:0}
 header h1{font-size:clamp(40px,7vw,72px);line-height:1.05;font-weight:700}
 header p{font-size:18px;margin-top:10px}
+#blog{display:inline-grid;place-items:center;min-height:48px;padding:0 22px;margin-top:18px;border-radius:8px;background:var(--sun);color:#1c1a17;font-weight:700;text-decoration:none}
 
 #bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:12px;padding-bottom:8px}
 #s{position:relative}
@@ -132,7 +133,7 @@ dialog nav :is(button,a):hover,.pn:hover{background:#ffffff22}
 </div>
 
 <div id="app" hidden>
-<header><img id="hero" alt=""><div class="pad"><h1 id="ttl"></h1><p id="sub"></p></div></header>
+<header><img id="hero" alt=""><div class="pad"><h1 id="ttl"></h1><p id="sub"></p><a id="blog" href="blog.html">여행기 읽기</a></div></header>
 <div id="bar" class="pad"><div id="s" role="search"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg>
 <input id="q" type="search" placeholder="장소, 사람, 음식, 날짜로 찾기" aria-label="사진 검색" autocomplete="off" enterkeyhint="search"><button id="x" aria-label="검색 지우기" hidden>×</button></div>
 <div class="row" id="chips" role="group" aria-label="인물과 카테고리"></div></div>
