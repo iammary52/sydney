@@ -133,7 +133,7 @@ dialog nav :is(button,a):hover,.pn:hover{background:#ffffff22}
 </div>
 
 <div id="app" hidden>
-<header><img id="hero" alt=""><div class="pad"><h1 id="ttl"></h1><p id="sub"></p><a id="blog" href="blog.html">여행기 읽기</a></div></header>
+<header><img id="hero" alt=""><div class="pad"><h1 id="ttl"></h1><p id="sub"></p><a id="blog" href="blog.html?v=6dfa5349">여행기 읽기</a></div></header>
 <div id="bar" class="pad"><div id="s" role="search"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg>
 <input id="q" type="search" placeholder="장소, 사람, 음식, 날짜로 찾기" aria-label="사진 검색" autocomplete="off" enterkeyhint="search"><button id="x" aria-label="검색 지우기" hidden>×</button></div>
 <div class="row" id="chips" role="group" aria-label="인물과 카테고리"></div></div>
@@ -156,13 +156,13 @@ const un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),b64=u=>btoa(String.fromC
 const open=(k,b)=>S.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));
 const get=async(u,cache='default')=>{const r=await fetch(u,{cache});if(!r.ok)throw Error('net');return new Uint8Array(await r.arrayBuffer())};
 const imp=raw=>S.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-const KEY='album-key';let key,A,list=[],cur=0,timer=0;
+const KEY='album-key';let mine='',key,A,list=[],cur=0,timer=0;
 
 /* 잠금 */
 async function start(raw){
   key=await imp(raw);
   A=JSON.parse(new TextDecoder().decode(await open(key,await get('album.bin','no-cache'))));
-  build();
+  build();mine=b64(raw);
 }
 $('f').onsubmit=async e=>{
   e.preventDefault();const go=$('go'),box=$('keep').checked?localStorage:sessionStorage;go.disabled=true;$('msg').textContent='확인하는 중입니다.';
@@ -176,7 +176,7 @@ $('f').onsubmit=async e=>{
   }catch{$('msg').textContent='앨범을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'}
   finally{go.disabled=false}
 };
-$('bye').onclick=()=>{try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY)}catch{}location.replace(location.pathname)};
+$('bye').onclick=()=>{mine='';ch?.postMessage('lock');try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY)}catch{}location.replace(location.pathname)};
 
 /* 사진 불러오기 */
 const memo=new Map();
@@ -404,6 +404,7 @@ let one=null;
 $('dl').onclick=async()=>{const p=list[cur],b=$('dl');b.disabled=true;try{if(one?.p!=p)one={p,f:await file(p)};if(canShare([one.f])){try{await navigator.share({files:[one.f]})}catch(e){if(e.name!='AbortError')b.textContent='한 번 더 눌러 저장';return}}else drop(one.f);b.textContent='저장'}catch{b.textContent='저장 실패'}finally{b.disabled=false}};
 
 let saved;try{saved=localStorage.getItem(KEY)||sessionStorage.getItem(KEY)}catch{}
+const ch=window.BroadcastChannel&&new BroadcastChannel(KEY);if(ch)ch.onmessage=e=>{if(!mine)return;if(e.data=='ask')ch.postMessage(mine);if(e.data=='lock'){mine='';try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY)}catch{}location.reload()}};
 if(saved)start(un(saved)).catch(()=>{try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY)}catch{}});
 }
 </script>
